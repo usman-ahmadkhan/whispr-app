@@ -23,20 +23,34 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Sync latest web assets into Android APK
+      - name: Locate app folder and sync web assets
+        id: paths
         run: |
-          rm -rf android-apk/app/src/main/assets/www
-          mkdir -p android-apk/app/src/main/assets/www
-          cp index.html manifest.json sw.js android-apk/app/src/main/assets/www/
-          cp -r css js icons android-apk/app/src/main/assets/www/
+          ANDROID_DIR=$(find . -maxdepth 3 -type d -name "android-apk" | head -n 1)
+          if [ -z "$ANDROID_DIR" ]; then
+            echo "ERROR: android-apk folder not found in repository. Please upload the whispr-app files first."
+            ls -la
+            exit 1
+          fi
+          APP_ROOT=$(dirname "$ANDROID_DIR")
+          echo "Detected APP_ROOT=$APP_ROOT"
+          echo "Detected ANDROID_DIR=$ANDROID_DIR"
+          echo "android_dir=$ANDROID_DIR" >> "$GITHUB_OUTPUT"
+
+          if [ -f "$APP_ROOT/index.html" ]; then
+            rm -rf "$ANDROID_DIR/app/src/main/assets/www"
+            mkdir -p "$ANDROID_DIR/app/src/main/assets/www"
+            cp "$APP_ROOT/index.html" "$APP_ROOT/manifest.json" "$APP_ROOT/sw.js" "$ANDROID_DIR/app/src/main/assets/www/"
+            cp -r "$APP_ROOT/css" "$APP_ROOT/js" "$APP_ROOT/icons" "$ANDROID_DIR/app/src/main/assets/www/"
+          fi
 
       - name: Build installable Whispr APK
-        working-directory: android-apk
+        working-directory: ${{ steps.paths.outputs.android_dir }}
         run: gradle assembleDebug --no-daemon
 
       - name: Prepare Whispr-Android.apk artifact
         run: |
-          cp android-apk/app/build/outputs/apk/debug/app-debug.apk Whispr-Android.apk
+          cp "${{ steps.paths.outputs.android_dir }}/app/build/outputs/apk/debug/app-debug.apk" Whispr-Android.apk
 
       - name: Upload Whispr-Android.apk
         uses: actions/upload-artifact@v4
