@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-wallpaper="doodle">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1f2c34" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Whispr" />
+  <meta name="description" content="Whispr — Private, end-to-end encrypted WhatsApp-style mobile messenger built exclusively for 2 members." />
+  <title>Whispr — Private Messenger for Two</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./css/style.css?v=1.0.2" />
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+
+    <!-- ==================== PIN LOCK SCREEN ==================== -->
+    <div class="pin-screen hidden" id="pinScreen">
+      <img src="./icons/icon.svg" alt="Whispr" class="brand-logo" style="width:60px;height:60px;" />
+      <div style="text-align:center;">
+        <h2 style="font-size:20px;margin-bottom:4px;" id="pinTitle">Enter Whispr PIN</h2>
+        <p class="helper-note" id="pinSubtitle">Unlock your private 2-member chat</p>
+      </div>
+      <div class="pin-dots" id="pinDots">
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+      </div>
+      <div class="pin-keypad" id="pinKeypad">
+        <button class="pin-key" data-key="1">1</button>
+        <button class="pin-key" data-key="2">2</button>
+        <button class="pin-key" data-key="3">3</button>
+        <button class="pin-key" data-key="4">4</button>
+        <button class="pin-key" data-key="5">5</button>
+        <button class="pin-key" data-key="6">6</button>
+        <button class="pin-key" data-key="7">7</button>
+        <button class="pin-key" data-key="8">8</button>
+        <button class="pin-key" data-key="9">9</button>
+        <button class="pin-key" data-key="clear" style="font-size:13px;color:var(--text-secondary);">Clear</button>
+        <button class="pin-key" data-key="0">0</button>
+        <button class="pin-key" data-key="back" aria-label="Delete">⌫</button>
+      </div>
+    </div>
+
+    <!-- ==================== ONBOARDING SCREEN ==================== -->
+    <section class="screen" id="onboardingScreen">
+      <div class="onboarding-wrap">
+        <div class="brand-hero">
+          <img src="./icons/icon.svg" alt="Whispr Logo" class="brand-logo" />
+          <h1>Whispr</h1>
+          <p>Your private, end-to-end encrypted WhatsApp-style space built exclusively for two.</p>
+        </div>
+
+        <div class="invite-banner hidden" id="inviteBanner">
+          <span style="font-size:22px;">💌</span>
+          <div id="inviteBannerText">You were invited to a private Whispr chat!</div>
+        </div>
+
+        <div class="card-section">
+          <div>
+            <div class="field-label"><span>Your Name</span></div>
+            <input type="text" id="inputName" class="text-input" placeholder="e.g. Alex" maxlength="24" autocomplete="off" />
+          </div>
+
+          <div>
+            <div class="field-label"><span>Choose Avatar</span></div>
+            <div class="avatar-picker" id="avatarPicker"></div>
+          </div>
+
+          <div>
+            <div class="field-label"><span>Your Member Seat (Max 2)</span></div>
+            <div class="seat-picker">
+              <button type="button" class="seat-btn active" data-seat="seat1" id="seatBtn1">
+                <span class="seat-title">Member 1</span>
+                <span class="seat-sub">Room Creator</span>
+              </button>
+              <button type="button" class="seat-btn" data-seat="seat2" id="seatBtn2">
+                <span class="seat-title">Member 2</span>
+                <span class="seat-sub">Invited Partner</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-section">
+          <div>
+            <div class="field-label">
+              <span>Secret Room Code</span>
+              <span style="font-weight:400;text-transform:none;">Shared by both members</span>
+            </div>
+            <div class="room-row">
+              <input type="text" id="inputRoomCode" class="text-input" placeholder="e.g. WHISPR-4829" maxlength="32" autocomplete="off" />
+              <button type="button" class="btn-secondary" id="btnGenCode">New</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="field-label"><span>Sync Service (100% Free)</span></div>
+            <div class="mode-pills">
+              <button type="button" class="mode-pill active" data-mode="free" id="modeFreeBtn">
+                Free Global
+                <span>Zero setup • 2 Phones</span>
+              </button>
+              <button type="button" class="mode-pill" data-mode="cloud" id="modeCloudBtn">
+                Private DB
+                <span>Optional Firebase</span>
+              </button>
+            </div>
+            <p class="helper-note" id="freeModeHint" style="margin-top:6px;">
+              ✨ Works across 2 phones anywhere in the world right away — no signup, no API key, 100% free & AES-256 encrypted.
+            </p>
+          </div>
+
+          <div id="cloudConfigBox" class="hidden">
+            <div class="field-label">
+              <span>Firebase Realtime DB URL</span>
+              <button type="button" class="link-btn" id="btnShowFirebaseHelp">How to get free?</button>
+            </div>
+            <input type="url" id="inputDbUrl" class="text-input" placeholder="https://your-app-default-rtdb.firebaseio.com" autocomplete="off" />
+            <p class="helper-note" style="margin-top:6px;">
+              Uses Firebase Spark Plan (free forever, no credit card). Messages are AES-256 encrypted before upload.
+            </p>
+          </div>
+        </div>
+
+        <button type="button" class="btn-primary" id="btnStartChat">
+          <span>Enter Private Chat</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </button>
+
+        <div class="e2ee-badge-inline">
+          <span>🔒</span>
+          <span>End-to-end encrypted with your Room Code</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MAIN CHAT SCREEN ==================== -->
+    <section class="chat-screen hidden" id="chatScreen">
+
+      <!-- Optional PWA Install Banner -->
+      <div class="install-pill hidden" id="installBanner">
+        <span>📱 Install <strong>Whispr</strong> on your home screen</span>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button type="button" id="btnInstallPwa">Install</button>
+          <button type="button" id="btnDismissInstall" style="background:transparent;color:var(--text-secondary);padding:2px 6px;">✕</button>
+        </div>
+      </div>
+
+      <!-- Header -->
+      <header class="chat-header">
+        <button type="button" class="partner-trigger" id="btnOpenSettings" aria-label="Chat info and settings">
+          <div class="avatar-circle" id="partnerAvatar">
+            <span>💬</span>
+            <span class="online-dot offline" id="partnerOnlineDot"></span>
+          </div>
+          <div class="header-info">
+            <div class="header-name">
+              <span id="partnerName">Waiting for partner…</span>
+              <span class="connection-chip local" id="connectionChip">Local</span>
+            </div>
+            <div class="header-status" id="partnerStatus">Tap here to share invite link</div>
+          </div>
+        </button>
+
+        <div class="header-actions">
+          <button type="button" class="icon-btn" id="btnToggleSearch" title="Search messages" aria-label="Search messages">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          </button>
+          <button type="button" class="icon-btn" id="btnSendNudge" title="Send quick ping" aria-label="Send quick ping">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+          </button>
+          <button type="button" class="icon-btn" id="btnOpenMenu" title="Settings & Invite" aria-label="Settings and invite">
+            <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Search Bar -->
+      <div class="search-bar hidden" id="searchBar">
+        <input type="search" id="searchInput" placeholder="Search chat history…" autocomplete="off" />
+        <span class="search-count" id="searchCount">0/0</span>
+        <button type="button" class="icon-btn" id="btnSearchPrev" aria-label="Previous match" style="width:32px;height:32px;">↑</button>
+        <button type="button" class="icon-btn" id="btnSearchNext" aria-label="Next match" style="width:32px;height:32px;">↓</button>
+        <button type="button" class="icon-btn" id="btnCloseSearch" aria-label="Close search" style="width:32px;height:32px;">✕</button>
+      </div>
+
+      <!-- Chat Message List -->
+      <main class="chat-body" id="chatBody">
+        <div class="e2ee-notice" id="e2eeNotice">
+          🔒 Messages & media in this 2-member room are <strong>end-to-end encrypted</strong> with your secret Room Code.
+        </div>
+        <div id="messagesContainer" style="display:flex;flex-direction:column;gap:3px;"></div>
+        <div class="typing-bubble hidden" id="typingBubble">
+          <span class="typing-dot"></span>
+          <span class="typing-dot"></span>
+          <span class="typing-dot"></span>
+        </div>
+      </main>
+
+      <!-- Scroll to bottom FAB -->
+      <button type="button" class="scroll-bottom-btn hidden" id="btnScrollBottom" aria-label="Scroll to latest">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        <span class="scroll-badge hidden" id="unreadBadge">0</span>
+      </button>
+
+      <!-- Composer -->
+      <footer class="composer-area">
+        <!-- Reply / Edit preview banner -->
+        <div class="reply-banner hidden" id="replyBanner">
+          <div class="reply-banner-body">
+            <div class="reply-banner-title" id="replyBannerTitle">Replying to…</div>
+            <div class="reply-banner-text" id="replyBannerText"></div>
+          </div>
+          <button type="button" class="icon-btn" id="btnCancelReply" style="width:30px;height:30px;">✕</button>
+        </div>
+
+        <div class="composer-row">
+          <!-- Standard text/media input pill -->
+          <div class="composer-pill" id="composerPill">
+            <button type="button" class="icon-btn" id="btnEmoji" title="Emoji" aria-label="Emoji picker">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+            </button>
+            <textarea id="msgInput" class="composer-input" rows="1" placeholder="Message"></textarea>
+            <button type="button" class="icon-btn" id="btnPhoto" title="Send photo" aria-label="Send photo">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+            </button>
+            <input type="file" id="photoFileInput" accept="image/*" class="hidden" />
+          </div>
+
+          <!-- Voice recording bar (shown while recording) -->
+          <div class="recording-bar hidden" id="recordingBar">
+            <div class="rec-left">
+              <span class="rec-dot"></span>
+              <span id="recTimer">0:00</span>
+            </div>
+            <button type="button" class="rec-cancel" id="btnCancelRec">Cancel</button>
+          </div>
+
+          <!-- Smart Mic / Send button (WhatsApp style) -->
+          <button type="button" class="send-fab" id="btnSendOrMic" aria-label="Record voice message">
+            <svg id="iconMic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+            <svg id="iconSend" class="hidden" width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+          </button>
+        </div>
+      </footer>
+
+      <!-- Emoji Drawer -->
+      <div class="emoji-drawer hidden" id="emojiDrawer">
+        <div class="emoji-tabs" id="emojiTabs"></div>
+        <div class="emoji-grid" id="emojiGrid"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== MESSAGE ACTION SHEET ==================== -->
+  <div class="backdrop hidden" id="msgActionBackdrop">
+    <div class="sheet" id="msgActionSheet">
+      <div class="sheet-handle"></div>
+      <div class="quick-reacts" id="quickReacts"></div>
+      <div class="action-list" id="msgActionList"></div>
+    </div>
+  </div>
+
+  <!-- ==================== SETTINGS & ROOM INFO SHEET ==================== -->
+  <div class="backdrop hidden" id="settingsBackdrop">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h3>Whispr Room & Settings</h3>
+        <button type="button" class="icon-btn" id="btnCloseSettings">✕</button>
+      </div>
+
+      <!-- Members & Invite -->
+      <div class="settings-group">
+        <div class="settings-row">
+          <div class="settings-row-info">
+            <div class="settings-row-title" id="settingsMembersLine">Member 1 & Member 2</div>
+            <div class="settings-row-sub" id="settingsModeLine">Mode: Instant Local</div>
+          </div>
+          <span class="connection-chip" id="settingsStatusChip">Connected</span>
+        </div>
+        <div>
+          <div class="field-label"><span>Room Code</span></div>
+          <div class="code-box" id="settingsRoomCode">—</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button type="button" class="btn-primary" id="btnCopyInvite" style="padding:10px 12px;font-size:13.5px;">Copy Invite Link</button>
+          <button type="button" class="btn-secondary" id="btnCopyCode">Copy Code</button>
+        </div>
+      </div>
+
+      <!-- Cloud Sync Upgrade / Config -->
+      <div class="settings-group">
+        <div class="settings-row">
+          <div class="settings-row-info">
+            <div class="settings-row-title">Sync Service (100% Free)</div>
+            <div class="settings-row-sub">Leave blank for Zero-Setup Free Global, or paste a Firebase URL</div>
+          </div>
+          <button type="button" class="link-btn" id="btnSettingsHelp">Guide</button>
+        </div>
+        <div class="room-row">
+          <input type="url" id="settingsDbUrl" class="text-input" placeholder="Leave blank for Free Global (no signup)" style="font-family:inherit;text-transform:none;letter-spacing:0;font-weight:400;" />
+          <button type="button" class="btn-secondary" id="btnSaveCloud">Apply</button>
+        </div>
+      </div>
+
+      <!-- Appearance -->
+      <div class="settings-group">
+        <div class="settings-row">
+          <div class="settings-row-info">
+            <div class="settings-row-title">Appearance</div>
+            <div class="settings-row-sub">Switch Dark or Light WhatsApp theme</div>
+          </div>
+          <button type="button" class="btn-secondary" id="btnToggleTheme">Switch to Light</button>
+        </div>
+        <div>
+          <div class="field-label"><span>Chat Wallpaper</span></div>
+          <div class="wallpaper-grid" id="wallpaperGrid">
+            <button type="button" class="wp-choice active" data-wp="doodle">Doodle</button>
+            <button type="button" class="wp-choice" data-wp="aurora">Aurora</button>
+            <button type="button" class="wp-choice" data-wp="emerald">Emerald</button>
+            <button type="button" class="wp-choice" data-wp="minimal">Minimal</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Privacy & Controls -->
+      <div class="settings-group">
+        <div class="settings-row">
+          <div class="settings-row-info">
+            <div class="settings-row-title">Sound Effects</div>
+            <div class="settings-row-sub">Play subtle pop on send & receive</div>
+          </div>
+          <button type="button" class="btn-secondary" id="btnToggleSound">On</button>
+        </div>
+        <div class="settings-row">
+          <div class="settings-row-info">
+            <div class="settings-row-title">Notifications</div>
+            <div class="settings-row-sub">Alert when partner messages you</div>
+          </div>
+          <button type="button" class="btn-secondary" id="btnToggleNotif">Enable</button>
+        </div>
+        <div class="settings-row">
+          <div class="settings-row-info">
+            <div class="settings-row-title">4-Digit App PIN Lock</div>
+            <div class="settings-row-sub" id="pinStatusSub">Off — tap to protect this device</div>
+          </div>
+          <button type="button" class="btn-secondary" id="btnManagePin">Set PIN</button>
+        </div>
+        <div class="settings-row">
+          <div class="settings-row-info">
+            <div class="settings-row-title">Starred Messages</div>
+            <div class="settings-row-sub">View saved important messages</div>
+          </div>
+          <button type="button" class="btn-secondary" id="btnViewStarred">View</button>
+        </div>
+        <div class="settings-row" id="settingsInstallRow">
+          <div class="settings-row-info">
+            <div class="settings-row-title">Install App to Home Screen</div>
+            <div class="settings-row-sub">Launch fullscreen like WhatsApp for fast access</div>
+          </div>
+          <button type="button" class="btn-secondary" id="btnSettingsInstall">Install</button>
+        </div>
+      </div>
+
+      <!-- Danger Zone -->
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button type="button" class="btn-secondary" id="btnLeaveRoom" style="width:100%;">Switch Room / Edit Profile</button>
+        <button type="button" class="btn-danger" id="btnClearChat">Clear Chat for Both Members</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== STARRED MESSAGES SHEET ==================== -->
+  <div class="backdrop hidden" id="starredBackdrop">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h3>⭐ Starred Messages</h3>
+        <button type="button" class="icon-btn" id="btnCloseStarred">✕</button>
+      </div>
+      <div id="starredList"></div>
+    </div>
+  </div>
+
+  <!-- ==================== PHOTO PREVIEW MODAL ==================== -->
+  <div class="backdrop center hidden" id="photoPreviewBackdrop">
+    <div class="sheet">
+      <div class="sheet-header">
+        <h3>Send Photo</h3>
+        <button type="button" class="icon-btn" id="btnClosePhotoPreview">✕</button>
+      </div>
+      <img id="photoPreviewImg" class="photo-preview-img" alt="Preview" />
+      <input type="text" id="photoCaptionInput" class="text-input" placeholder="Add a caption…" style="margin-bottom:12px;" />
+      <button type="button" class="btn-primary" id="btnConfirmSendPhoto">Send Photo</button>
+    </div>
+  </div>
+
+  <!-- ==================== FIREBASE FREE SETUP GUIDE MODAL ==================== -->
+  <div class="backdrop center hidden" id="firebaseHelpBackdrop">
+    <div class="sheet">
+      <div class="sheet-header">
+        <h3>Free Cloud Setup (2 Min)</h3>
+        <button type="button" class="icon-btn" id="btnCloseFirebaseHelp">✕</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;font-size:13.5px;color:var(--text-secondary);line-height:1.5;">
+        <p><strong style="color:var(--text-primary);">100% Free — No credit card required:</strong></p>
+        <p>1. Go to <strong style="color:var(--accent);">console.firebase.google.com</strong> and create a free project (Spark Plan).</p>
+        <p>2. In the left menu, open <strong>Build → Realtime Database</strong> and click <strong>Create Database</strong> (choose Test Mode).</p>
+        <p>3. Copy the Database URL at the top (looks like <code style="color:var(--text-primary);">https://your-app-default-rtdb.firebaseio.com</code>).</p>
+        <p>4. Paste that URL into Whispr, enter any secret Room Code, and send the <strong>Invite Link</strong> to your partner!</p>
+        <p style="font-size:12px;">🔒 All messages are AES-256 encrypted on your phone before reaching Firebase.</p>
+      </div>
+      <button type="button" class="btn-primary" id="btnGotItHelp" style="margin-top:14px;">Got it</button>
+    </div>
+  </div>
+
+  <!-- ==================== FULLSCREEN PHOTO LIGHTBOX ==================== -->
+  <div class="lightbox hidden" id="lightbox">
+    <div class="lightbox-top">
+      <span id="lightboxMeta" style="font-size:13.5px;">Photo</span>
+      <div style="display:flex;gap:8px;">
+        <a id="lightboxDownload" class="icon-btn" style="color:#fff;" download="whispr-photo.jpg" title="Download">⬇</a>
+        <button type="button" class="icon-btn" id="btnCloseLightbox" style="color:#fff;">✕</button>
+      </div>
+    </div>
+    <div class="lightbox-img-wrap">
+      <img id="lightboxImg" alt="Full size" />
+    </div>
+    <div class="lightbox-caption hidden" id="lightboxCaption"></div>
+  </div>
+
+  <!-- ==================== PWA INSTALL PROMPT SHEET (EVERY LOAD) ==================== -->
+  <div class="backdrop hidden" id="pwaInstallBackdrop">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="pwa-modal-hero">
+        <img src="./icons/icon-192.png" alt="Whispr App Icon" />
+        <div>
+          <h3>Install Whispr on Home Screen</h3>
+          <p>Add Whispr to your phone for instant 1-tap access — just like WhatsApp.</p>
+        </div>
+      </div>
+      <div class="pwa-perks">
+        <span class="pwa-perk">⚡ Instant launch</span>
+        <span class="pwa-perk">📱 Fullscreen app</span>
+        <span class="pwa-perk">🔒 Private & free</span>
+      </div>
+      <div class="pwa-steps-box hidden" id="pwaManualSteps"></div>
+      <div class="pwa-modal-actions">
+        <button type="button" class="btn-primary" id="btnPwaModalInstall">
+          <span>Install Whispr App</span>
+        </button>
+        <button type="button" class="btn-secondary" id="btnPwaModalLater" style="width:100%;">Not now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts (classic script tags so the app works on both HTTPS and local file://) -->
+  <script src="./js/config.js"></script>
+  <script src="./js/crypto.js"></script>
+  <script src="./js/sounds.js"></script>
+  <script src="./js/transport.js"></script>
+  <script src="./js/app.js?v=1.0.2"></script>
+</body>
+</html>
