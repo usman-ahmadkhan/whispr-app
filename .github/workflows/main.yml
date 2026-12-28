@@ -1,0 +1,46 @@
+name: Build Whispr Android APK
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Sync latest web assets into Android APK
+        run: |
+          rm -rf android-apk/app/src/main/assets/www
+          mkdir -p android-apk/app/src/main/assets/www
+          cp index.html manifest.json sw.js android-apk/app/src/main/assets/www/
+          cp -r css js icons android-apk/app/src/main/assets/www/
+
+      - name: Build installable Whispr APK
+        working-directory: android-apk
+        run: gradle assembleDebug --no-daemon
+
+      - name: Prepare Whispr-Android.apk artifact
+        run: |
+          cp android-apk/app/build/outputs/apk/debug/app-debug.apk Whispr-Android.apk
+
+      - name: Upload Whispr-Android.apk
+        uses: actions/upload-artifact@v4
+        with:
+          name: Whispr-Android-APK
+          path: Whispr-Android.apk
+          retention-days: 30
