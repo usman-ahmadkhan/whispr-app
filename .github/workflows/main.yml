@@ -28,14 +28,16 @@ jobs:
         run: |
           ANDROID_DIR=$(find . -maxdepth 3 -type d -name "android-apk" | head -n 1)
           if [ -z "$ANDROID_DIR" ]; then
-            echo "ERROR: android-apk folder not found in repository. Please upload the whispr-app files first."
+            echo "ERROR: android-apk folder not found in repository."
             ls -la
             exit 1
           fi
           APP_ROOT=$(dirname "$ANDROID_DIR")
-          echo "Detected APP_ROOT=$APP_ROOT"
-          echo "Detected ANDROID_DIR=$ANDROID_DIR"
           echo "android_dir=$ANDROID_DIR" >> "$GITHUB_OUTPUT"
+
+          if ! grep -q "kotlin-bom" "$ANDROID_DIR/app/build.gradle"; then
+            sed -i 's/dependencies {/dependencies {\n    implementation platform("org.jetbrains.kotlin:kotlin-bom:1.8.22")/' "$ANDROID_DIR/app/build.gradle"
+          fi
 
           if [ -f "$APP_ROOT/index.html" ]; then
             rm -rf "$ANDROID_DIR/app/src/main/assets/www"
